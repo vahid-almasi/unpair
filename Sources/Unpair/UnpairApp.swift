@@ -156,7 +156,7 @@ func printStatus() {
     let provider = SignalProvider()
     let s = provider.current(devices: devices)
     let config = ConfigStore(directory: ConfigStore.defaultDirectory).loadConfig()
-    print("Signals: idle=\(Int(s.userIdleSeconds))s fallbackAudio=\(s.audioPlaying) lidClosed=\(s.lidClosed) hasLid=\(provider.hasLid()) screenLocked=\(s.screenLocked) minuteOfDay=\(s.minuteOfDay)")
+    print("Signals: idle=\(Int(s.userIdleSeconds))s fallbackAudio=\(s.audioPlaying) lidClosed=\(s.lidClosed) hasLid=\(provider.hasLid()) screenLocked=\(s.screenLocked) displayAsleep=\(s.displayAsleep) minuteOfDay=\(s.minuteOfDay)")
     print("Non-Bluetooth input: keyboard=\(s.otherKeyboardAvailable) pointer=\(s.otherPointerAvailable)")
     print("Paired devices (\(devices.count)):")
     for d in devices {

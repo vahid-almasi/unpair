@@ -18,10 +18,12 @@ public struct SystemSignals: Equatable, Sendable {
     public var otherKeyboardAvailable: Bool
     /// A usable pointing device that is not Bluetooth: built-in trackpad (unless in clamshell mode), or wired.
     public var otherPointerAvailable: Bool
+    /// All displays are asleep.
+    public var displayAsleep: Bool
 
     public init(now: Date, userIdleSeconds: TimeInterval, audioPlaying: Bool, deviceAudioRunning: [String: Bool] = [:],
                 lidClosed: Bool, screenLocked: Bool, minuteOfDay: Int,
-                otherKeyboardAvailable: Bool = true, otherPointerAvailable: Bool = true) {
+                otherKeyboardAvailable: Bool = true, otherPointerAvailable: Bool = true, displayAsleep: Bool = false) {
         self.now = now
         self.userIdleSeconds = userIdleSeconds
         self.audioPlaying = audioPlaying
@@ -31,6 +33,7 @@ public struct SystemSignals: Equatable, Sendable {
         self.minuteOfDay = minuteOfDay
         self.otherKeyboardAvailable = otherKeyboardAvailable
         self.otherPointerAvailable = otherPointerAvailable
+        self.displayAsleep = displayAsleep
     }
 
     /// One line for the activity log: what the rule engine saw.
@@ -38,7 +41,7 @@ public struct SystemSignals: Equatable, Sendable {
         let audio = deviceAudioRunning[normalizeAddress(address)].map { $0 ? "audio playing" : "audio silent" }
             ?? (audioPlaying ? "default output playing" : "default output silent")
         return "idle \(Int(userIdleSeconds / 60)) min · \(audio) · lid \(lidClosed ? "closed" : "open") · "
-            + (screenLocked ? "locked" : "unlocked")
+            + (screenLocked ? "locked" : "unlocked") + (displayAsleep ? " · display asleep" : "")
     }
 
     /// Audio state for one device: its own output if known, else the fallback.
@@ -200,6 +203,9 @@ public struct RuleEngine: Sendable {
         }
         if rule.triggers.noAudio {
             results.append((!running && silentSeconds >= limit, "silent \(Int(silentSeconds / 60)) min"))
+        }
+        if rule.triggers.displayAsleep {
+            results.append((s.displayAsleep, "display asleep"))
         }
         if rule.triggers.lidClosed {
             results.append((s.lidClosed, "lid closed"))

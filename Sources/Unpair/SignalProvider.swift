@@ -15,6 +15,8 @@ final class SignalProvider {
     private(set) var audioHolders: [String: [AudioDevices.Holder]] = [:]
     /// Connected audio devices without a matching CoreAudio output: their rule uses the fallback signal.
     private(set) var unmatchedAudio: Set<String> = []
+    /// Display sleep from NSWorkspace screensDidSleep / screensDidWake, once one has arrived.
+    var notifiedDisplayAsleep: Bool?
 
     /// `ignoredApps`: per device address, holder keys that do not count as playing.
     func current(devices: [DeviceSnapshot] = [], ignoredApps: [String: Set<String>] = [:], now: Date = Date()) -> SystemSignals {
@@ -51,7 +53,8 @@ final class SignalProvider {
             screenLocked: screenLocked(),
             minuteOfDay: (comps.hour ?? 0) * 60 + (comps.minute ?? 0),
             otherKeyboardAvailable: input.keyboard,
-            otherPointerAvailable: input.pointer
+            otherPointerAvailable: input.pointer,
+            displayAsleep: displayAsleep()
         )
     }
 
@@ -170,6 +173,11 @@ final class SignalProvider {
     func screenLocked() -> Bool {
         if let notified = notifiedLocked { return notified }
         return Self.sessionSaysLocked()
+    }
+
+    func displayAsleep() -> Bool {
+        if let notified = notifiedDisplayAsleep { return notified }
+        return CGDisplayIsAsleep(CGMainDisplayID()) != 0
     }
 
     static func sessionSaysLocked() -> Bool {

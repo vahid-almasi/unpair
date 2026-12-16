@@ -35,9 +35,10 @@ Triggers can be combined freely (all of them or any of them):
 - No audio on the device's own output for that long (audio devices only)
 - Lid closed (hidden on Macs without a lid)
 - Screen locked
+- Display asleep (the screens turned off after the delay in System Settings): the most reliable "nobody is here" signal on a Mac that never sleeps, since background jobs do not reset it
 - Only within a time window, for example 22:00 to 07:00
 
-Input devices never get the idle trigger, because you would have no way to wake the Mac once your keyboard and mouse are gone. For the same reason Unpair never disconnects the last keyboard or pointing device you could unlock the Mac with: when no built-in (not shut away in clamshell mode) or USB keyboard or pointer is available and no other Bluetooth one stays connected, the rule waits and the Activity log says so.
+Input devices never get the idle or display-asleep trigger, because you would have no way to wake the Mac once your keyboard and mouse are gone. For the same reason Unpair never disconnects the last keyboard or pointing device you could unlock the Mac with: when no built-in (not shut away in clamshell mode) or USB keyboard or pointer is available and no other Bluetooth one stays connected, the rule waits and the Activity log says so.
 
 The lid trigger counts only when closing the lid sends the Mac to sleep. In clamshell mode (lid shut, external display, Bluetooth keyboard and mouse) the lid is ignored, otherwise it would drop the very devices you are using.
 
@@ -108,6 +109,7 @@ Every 30 seconds, and right away when the screen locks or unlocks, the display s
 
 - **Idle time**: `CGEventSource.secondsSinceLastEventType` for any input in the login session (no Input Monitoring permission), with `HIDIdleTime` from `IOHIDSystem` as a fallback.
 - **Audio on the device**: `kAudioDevicePropertyDeviceIsRunningSomewhere` on the headphones' own CoreAudio device, matched by the Bluetooth address in its UID. "No audio" only counts once the device has been silent for the whole window. On macOS 14.2 and newer Unpair asks CoreAudio which apps have output running on the device (`kAudioHardwarePropertyProcessObjectList`) and shows them in Settings and `unpair --status`. Browsers, call apps and audio utilities often keep a silent stream open; click **Ignore** next to such an app and it no longer counts as playing for that device. Silence is counted from the later of the last audio and the moment the device connected, so a device you just turned on gets a fresh window.
+- **Display**: `NSWorkspace.screensDidSleepNotification` and `screensDidWakeNotification`, with `CGDisplayIsAsleep` at launch.
 - **Lid**: `AppleClamshellState` on `IOPMrootDomain`. Macs without that property have no lid, and the lid trigger is hidden.
 - **Screen lock**: the `com.apple.screenIsLocked` and `com.apple.screenIsUnlocked` notifications, plus the login session state read at launch.
 - **Sleep and user switching**: after wake every silence window starts again, and while another user has the screen (fast user switching) Unpair does nothing, so it never drops headphones someone else is wearing.

@@ -139,6 +139,14 @@ final class AppModel: ObservableObject {
             log.notice("will sleep")
             model.tick() // last chance for rules that hold right now
         }
+        on(NSWorkspace.screensDidSleepNotification) { model in
+            model.signals.notifiedDisplayAsleep = true
+            model.tick()
+        }
+        on(NSWorkspace.screensDidWakeNotification) { model in
+            model.signals.notifiedDisplayAsleep = false
+            model.tick()
+        }
         on(NSWorkspace.didWakeNotification) { model in
             log.notice("did wake")
             model.engine.resumeAfterGap(at: Date())

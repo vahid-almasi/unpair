@@ -150,6 +150,25 @@ struct PresetTests {
         }}}}
     }
 
+    @Test func displayAsleepTrigger() {
+        let r = DeviceRule(triggers: Triggers(noAudio: true, displayAsleep: true), idleMinutes: 5)
+        #expect(r.summary(for: .audio) == "Silent 5 min and display asleep: disconnect")
+        var s = signals(at: 0)
+        s.displayAsleep = true
+        #expect(RuleEngine.evaluate(rule: r, kind: .audio, signals: s, silentSeconds: 400).reasons == ["silent 6 min", "display asleep"])
+        s.displayAsleep = false
+        #expect(!RuleEngine.evaluate(rule: r, kind: .audio, signals: s, silentSeconds: 400).fires)
+        // Never for input devices.
+        #expect(!DeviceRule(triggers: Triggers(displayAsleep: true)).sanitized(for: .input).triggers.displayAsleep)
+        #expect(!Triggers(displayAsleep: true).isEmpty)
+    }
+
+    @Test func triggersWithoutDisplayKeyStillLoad() throws {
+        let old = #"{"macIdle":true,"noAudio":true,"lidClosed":false,"screenLocked":false}"#
+        let t = try JSONDecoder().decode(Triggers.self, from: Data(old.utf8))
+        #expect(t == Triggers(macIdle: true, noAudio: true))
+    }
+
     @Test func reconnectNeedsLockOrLidTrigger() {
         let r = DeviceRule(triggers: Triggers(macIdle: true), reconnectOnUnlock: true).sanitized(for: .audio)
         #expect(!r.reconnectOnUnlock)
