@@ -7,11 +7,18 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Lowest and newest runner images: catches API availability problems early.
+        os: [macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
         run: swift --version
+      - name: Rule engine builds without warnings
+        run: swift build --target UnpairCore -Xswiftc -warnings-as-errors
       - name: Build
         run: swift build
       - name: Test
