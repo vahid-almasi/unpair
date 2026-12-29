@@ -1,9 +1,9 @@
 class Unpair < Formula
   desc "Menu bar app that disconnects idle Bluetooth devices so their batteries survive"
   homepage "https://github.com/vahid-almasi/unpair"
-  url "https://github.com/vahid-almasi/unpair/archive/refs/tags/v0.1.0.tar.gz"
+  url "https://github.com/vahid-almasi/unpair/archive/refs/tags/v0.2.0.tar.gz"
   # The tap (vahid-almasi/homebrew-tap) is the published copy; the release job prints the sha256 for it.
-  sha256 "90ec7c4cf386b2c8307a5ac4e00724cd0c187c72f5dc84196f61583a5225eefd"
+  sha256 "a473206f985052435003a2194b495c7aa69be9e4d958b0916fea574ee205d0f2"
   license "MIT"
   head "https://github.com/vahid-almasi/unpair.git", branch: "main"
 
